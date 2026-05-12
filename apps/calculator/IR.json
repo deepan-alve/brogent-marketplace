@@ -1,0 +1,426 @@
+{
+  "meta": {
+    "slug": "calculator",
+    "name": "Calculator",
+    "description": "A simple calculator app for basic arithmetic with a clean numeric keypad and a large display.",
+    "tier": "T1",
+    "version": "0.1.0"
+  },
+  "screens": [
+    {
+      "id": "main",
+      "title": "Calculator",
+      "blocks": [
+        {
+          "type": "header",
+          "text": "Calculator"
+        },
+        {
+          "type": "stat",
+          "label": "Result",
+          "value_expr": "$.display"
+        },
+        {
+          "type": "button",
+          "label": "C",
+          "action_id": "clear",
+          "style": "secondary"
+        },
+        {
+          "type": "button",
+          "label": "÷",
+          "action_id": "append_0",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "7",
+          "action_id": "append_7",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "8",
+          "action_id": "append_8",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "9",
+          "action_id": "append_9",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "×",
+          "action_id": "append_0",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "4",
+          "action_id": "append_4",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "5",
+          "action_id": "append_5",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "6",
+          "action_id": "append_6",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "−",
+          "action_id": "append_0",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "1",
+          "action_id": "append_1",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "2",
+          "action_id": "append_2",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "3",
+          "action_id": "append_3",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "+",
+          "action_id": "append_0",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "0",
+          "action_id": "append_0",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": ".",
+          "action_id": "append_0",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": " = ",
+          "action_id": "append_0",
+          "style": "primary"
+        }
+      ]
+    }
+  ],
+  "state_model": {
+    "fields": [
+      {
+        "key": "display",
+        "type": "string",
+        "initial": "0",
+        "persist": "memory"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "append_0",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "replace(concat($.display, '0'), '00', '0')"
+      }
+    },
+    {
+      "id": "append_1",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "replace(concat($.display, '1'), '01', '1')"
+      }
+    },
+    {
+      "id": "append_2",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "replace(concat($.display, '2'), '02', '2')"
+      }
+    },
+    {
+      "id": "append_3",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "replace(concat($.display, '3'), '03', '3')"
+      }
+    },
+    {
+      "id": "append_4",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "replace(concat($.display, '4'), '04', '4')"
+      }
+    },
+    {
+      "id": "append_5",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "replace(concat($.display, '5'), '05', '5')"
+      }
+    },
+    {
+      "id": "append_6",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "replace(concat($.display, '6'), '06', '6')"
+      }
+    },
+    {
+      "id": "append_7",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "replace(concat($.display, '7'), '07', '7')"
+      }
+    },
+    {
+      "id": "append_8",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "replace(concat($.display, '8'), '08', '8')"
+      }
+    },
+    {
+      "id": "append_9",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "replace(concat($.display, '9'), '09', '9')"
+      }
+    },
+    {
+      "id": "append_dot",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "concat($.display, '.')"
+      }
+    },
+    {
+      "id": "append_plus",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "concat($.display, '+')"
+      }
+    },
+    {
+      "id": "append_minus",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "concat($.display, '-')"
+      }
+    },
+    {
+      "id": "append_multiply",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "concat($.display, '*')"
+      }
+    },
+    {
+      "id": "append_divide",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "concat($.display, '/')"
+      }
+    },
+    {
+      "id": "clear",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "'0'"
+      }
+    },
+    {
+      "id": "calculate",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "display",
+        "value_expr": "$.display"
+      }
+    }
+  ],
+  "capabilities": {
+    "storage": "none",
+    "fetch": [],
+    "camera": false,
+    "location": false,
+    "notifications": false,
+    "agent_ask": false
+  },
+  "data_sharing": [],
+  "acceptance_criteria": [
+    {
+      "kind": "element_present",
+      "selector": "[data-block-type=stat]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "text_visible",
+      "text": "0",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=append_7]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=append_plus]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=clear]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_0\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_1\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_2\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_3\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_4\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_5\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_6\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_7\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_8\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_9\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_dot\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_plus\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_minus\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_multiply\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_divide\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"clear\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"calculate\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    }
+  ]
+}
