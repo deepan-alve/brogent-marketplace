@@ -1,0 +1,40 @@
+{
+  "slug": "microblog",
+  "name": "Microblog",
+  "description": "A social microblogging app where users can post short messages, view a public timeline of all tweets, and manage their own profile with tweet history.",
+  "version": "0.1.0",
+  "tier": "T3",
+  "capabilities": {
+    "storage": {
+      "shared": [
+        "microblog-posts"
+      ]
+    },
+    "fetch": [],
+    "camera": false,
+    "location": false,
+    "notifications": false,
+    "agent_ask": false
+  },
+  "data_sharing": [
+    {
+      "mode": "publish",
+      "topic": "microblog-posts",
+      "schema_ref": "brogent://schemas/microblog-posts.v1.json",
+      "data_classification": "public",
+      "sample_record": {
+        "id": "sample",
+        "content": ""
+      }
+    }
+  ],
+  "generated_by": {
+    "run_id": "ny-8hxuf4c",
+    "orchestrator_version": "0.1.0",
+    "timestamp": "2026-05-12T16:51:04.496Z",
+    "model": "gemini-2.5-pro+flash"
+  },
+  "score": -97.1,
+  "degraded": true,
+  "entry": "index.html"
+}

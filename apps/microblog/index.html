@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://brogent-cloud.deepanalve.dev https://brogent-api.deepanalve.dev">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <link rel="stylesheet" href="https://brogent-cloud.deepanalve.dev/brogent.css">
+  <title>Microblog</title>
+  <style>
+    :root {
+      --color-primary: #1DA1F2; /* Twitter blue */
+      --color-secondary: #657786; /* Muted grey */
+      --color-background: #F5F8FA; /* Light grey background */
+      --color-card-background: #FFFFFF; /* White card background */
+      --color-text: #14171A; /* Dark text */
+      --color-border: #E1E8ED; /* Light border */
+      --color-like: #E0245E; /* Red for likes */
+      --spacing-unit: 16px;
+      --border-radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.08);
+      --font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      font-family: var(--font-family);
+      margin: 0;
+      padding: 0;
+      background-color: var(--color-background);
+      color: var(--color-text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Override Brogent screen styling for a cleaner look */
+    .bg-screen {
+      background-color: var(--color-background);
+      padding: var(--spacing-unit);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-unit);
+      min-height: 100dvh;
+      box-sizing: border-box;
+      max-width: 390px; /* Constrain to mobile width */
+      margin: 0 auto; /* Center on larger screens */
+    }
+
+    h1, h2, h3 {
+      font-weight: 700;
+      margin: 0 0 var(--spacing-unit);
+      color: var(--color-text);
+      font-size: 24px;
+    }
+
+    .bg-card {
+      background-color: var(--color-card-background);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: var(--spacing-unit);
+      border: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--spacing-unit) / 2);
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--color-border);
+      border-radius: var(--border-radius);
+      font-family: var(--font-family);
+      font-size: 16px;
+      color: var(--color-text);
+      background-color: var(--color-card-background);
+      box-sizing: border-box;
+      min-height: 44px; /* Ensure tap target */
+      resize: vertical;
+    }
+    textarea::placeholder, input::placeholder {
+      color: var(--color-secondary);
+    }
+    textarea:focus, input:focus {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 1px;
+      border-color: var(--color-primary);
+    }
+
+    .bg-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 20px;
+      border-radius: 9999px; /* Pill shape */
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 44px; /* Ensure tap target */
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+      text-decoration: none;
+      box-sizing: border-box;
+      white-space: nowrap;
+    }
+
+    .bg-button.primary {
+      background-color: var(--color-primary);
+      color: white;
+      border: none;
+    }
+    .bg-button.primary:hover {
+      background-color: #1A8CD8; /* Darker blue */
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .bg-button.primary:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    .bg-button.secondary {
+      background-color: var(--color-card-background);
+      color: var(--color-primary);
+      border: 1px solid var(--color-primary);
+    }
+    .bg-button.secondary:hover {
+      background-color: rgba(29, 161, 242, 0.1); /* Light blue hover */
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .bg-button.secondary:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+
+    .bg-stat {
+      background-color: var(--color-card-background);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: var(--spacing-unit);
+      border: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-align: center;
+    }
+    .bg-stat .label {
+      font-size: 14px;
+      color: var(--color-secondary);
+      font-weight: 500;
+    }
+    .bg-stat .value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .tweet-list {
+      display: flex;
+      flex-direction: column;
+      gap: calc(var(--spacing-unit) / 2);
+    }
+
+    .tweet-item {
+      background-color: var(--color-card-background);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: var(--spacing-unit);
+      border: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tweet-content {
+      font-size: 16px;
+      color: var(--color-text);
+      word-wrap: break-word;
+    }
+    .tweet-meta {
+      font-size: 13px;
+      color: var(--color-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tweet-author {
+      font-weight: 500;
+    }
+    .tweet-timestamp {
+      font-size: 12px;
+    }
+    .tweet-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .like-button {
+      background: none;
+      border: none;
+      color: var(--color-secondary);
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px; /* For tap target */
+      min-height: 44px; /* For tap target */
+      box-sizing: border-box;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .like-button:hover {
+      background-color: rgba(224, 36, 94, 0.1); /* Light red hover */
+      color: var(--color-like);
+    }
+    .like-button:focus-visible {
+      outline: 2px solid var(--color-like);
+      outline-offset: 2px;
+    }
+    .like-button.liked {
+      color: var(--color-like);
+    }
+    .like-icon {
+      font-size: 18px;
+    }
+
+    .profile-tweet-list .tweet-item {
+      padding: calc(var(--spacing-unit) / 1.5);
+    }
+    .profile-tweet-list .tweet-content {
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <main id="screen_timeline" class="bg-screen">
+    <h1>Public Timeline</h1>
+
+    <div class="bg-card">
+      <textarea name="new_post_content" placeholder="What's happening?" maxlength="280"></textarea>
+      <button class="bg-button primary" data-action="post_message">Post</button>
+    </div>
+
+    <div class="tweet-list" data-source="cloud:microblog">
+      <!-- Tweets will be rendered here -->
+    </div>
+
+    <button class="bg-button secondary" data-action="navigate_to_profile">My Profile</button>
+  </main>
+
+  <main id="screen_profile" class="bg-screen" hidden>
+    <h1>My Profile</h1>
+
+    <div class="bg-stat">
+      <div class="label">My Posts</div>
+      <div class="value" data-field="my_posts_count">0</div>
+    </div>
+
+    <div class="tweet-list profile-tweet-list" data-source="state:my_posts">
+      <!-- My posts will be rendered here -->
+    </div>
+
+    <button class="bg-button secondary" data-action="navigate_to_timeline">Back to Timeline</button>
+  </main>
+
+  <script>
+    const state = {
+      new_post_content: "",
+      my_posts: [], // Stores objects { content, author_id, timestamp, id }
+      currentScreen: "timeline"
+    };
+
+    const elements = {
+      timelineScreen: document.getElementById("screen_timeline"),
+      profileScreen: document.getElementById("screen_profile"),
+      newPostContentInput: document.querySelector('textarea[name="new_post_content"]'),
+      postMessageButton: document.querySelector('[data-action="post_message"]'),
+      timelineList: document.querySelector('#screen_timeline [data-source="cloud:microblog"]'),
+      myProfileButton: document.querySelector('[data-action="navigate_to_profile"]'),
+      myPostsCountStat: document.querySelector('[data-field="my_posts_count"]'),
+      myPostsList: document.querySelector('#screen_profile [data-source="state:my_posts"]'),
+      backToTimelineButton: document.querySelector('[data-action="navigate_to_timeline"]')
+    };
+
+    // --- State Management & Rendering ---
+    function updateState(key, value) {
+      state[key] = value;
+      render();
+    }
+
+    function render() {
+      // Input binding
+      if (elements.newPostContentInput.value !== state.new_post_content) {
+        elements.newPostContentInput.value = state.new_post_content;
+      }
+
+      // Stat binding
+      elements.myPostsCountStat.textContent = state.my_posts.length;
+
+      // List rendering (my_posts)
+      renderList(elements.myPostsList, state.my_posts, (item) => {
+        const div = document.createElement('div');
+        div.className = 'tweet-item';
+        const content = document.createElement('div');
+        content.className = 'tweet-content';
+        content.textContent = item.content;
+        div.appendChild(content);
+        return div;
+      });
+
+      // Screen visibility
+      elements.timelineScreen.hidden = state.currentScreen !== "timeline";
+      elements.profileScreen.hidden = state.currentScreen !== "profile";
+    }
+
+    function renderList(listElement, items, renderItemFn) {
+      listElement.innerHTML = ''; // Clear existing items
+      items.forEach(item => {
+        const renderedItem = renderItemFn(item);
+        listElement.appendChild(renderedItem);
+      });
+    }
+
+    // --- Event Handlers ---
+    elements.newPostContentInput.addEventListener('input', (event) => {
+      updateState('new_post_content', event.target.value);
+    });
+
+    elements.postMessageButton.addEventListener('click', async () => {
+      if (!state.new_post_content.trim()) {
+        alert("Tweet cannot be empty!");
+        return;
+      }
+
+      const postId = `post_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+      const newPost = {
+        id: postId,
+        content: state.new_post_content,
+        author_id: window.brogent.user.id,
+        timestamp: Date.now(),
+        likes: 0 // Initial likes
+      };
+
+      try {
+        // Cloud write effect
+        await window.brogent.cloud.set(
+          `microblog-posts/${newPost.id}`,
+          JSON.stringify(newPost)
+        );
+
+        // State set for new_post_content
+        updateState('new_post_content', "");
+
+        // Append to my_posts (local state for profile screen)
+        // This is a common pattern for lists that are locally managed but also cloud-synced
+        // The IR doesn't explicitly have an effect for this, so we implement it in JS.
+        state.my_posts.unshift(newPost); // Add to beginning
+        render(); // Re-render to show updated my_posts
+
+      } catch (error) {
+        console.error("Error posting message:", error);
+        alert("Failed to post message. Please try again.");
+      }
+    });
+
+    elements.myProfileButton.addEventListener('click', () => {
+      updateState('currentScreen', 'profile');
+    });
+
+    elements.backToTimelineButton.addEventListener('click', () => {
+      updateState('currentScreen', 'timeline');
+    });
+
+    // --- Cloud Subscription for Timeline ---
+    async function subscribeToTimeline() {
+      window.brogent.cloud.subscribe('microblog-posts', (updates) => {
+        const timelinePosts = [];
+        for (const key in updates) {
+          try {
+            const post = JSON.parse(updates[key]);
+            timelinePosts.push(post);
+          } catch (e) {
+            console.warn("Failed to parse cloud item:", updates[key], e);
+          }
+        }
+        // Sort by timestamp, newest first
+        timelinePosts.sort((a, b) => b.timestamp - a.timestamp);
+
+        renderList(elements.timelineList, timelinePosts, (item) => {
+          const div = document.createElement('div');
+          div.className = 'tweet-item';
+
+          const content = document.createElement('div');
+          content.className = 'tweet-content';
+          content.textContent = item.content;
+
+          const meta = document.createElement('div');
+          meta.className = 'tweet-meta';
+
+          const author = document.createElement('span');
+          author.className = 'tweet-author';
+          author.textContent = `by ${item.author_id}`;
+
+          const timestamp = document.createElement('span');
+          timestamp.className = 'tweet-timestamp';
+          timestamp.textContent = formatTimestamp(item.timestamp);
+
+          meta.appendChild(author);
+          meta.appendChild(timestamp);
+
+          const actions = document.createElement('div');
+          actions.className = 'tweet-actions';
+          const likeButton = document.createElement('button');
+          likeButton.className = 'like-button';
+          likeButton.innerHTML = `<span class="like-icon">❤️</span> <span class="like-count">${item.likes || 0}</span>`;
+          likeButton.addEventListener('click', async () => {
+            // This is a simplified like handler. A real one would need to track user likes
+            // and update the cloud value atomically. For this spec, just incrementing.
+            const currentLikes = item.likes || 0;
+            const updatedPost = { ...item, likes: currentLikes + 1 };
+            try {
+              await window.brogent.cloud.set(
+                `microblog-posts/${item.id}`,
+                JSON.stringify(updatedPost)
+              );
+            } catch (error) {
+              console.error("Error updating like:", error);
+            }
+          });
+          actions.appendChild(likeButton);
+
+          div.appendChild(content);
+          div.appendChild(meta);
+          div.appendChild(actions);
+          return div;
+        });
+      });
+    }
+
+    function formatTimestamp(timestamp) {
+      const date = new Date(timestamp);
+      const now = new Date();
+      const diffSeconds = Math.floor((now - date) / 1000);
+      const diffMinutes = Math.floor(diffSeconds / 60);
+      const diffHours = Math.floor(diffMinutes / 60);
+      const diffDays = Math.floor(diffHours / 24);
+
+      if (diffSeconds < 60) return `${diffSeconds}s ago`;
+      if (diffMinutes < 60) return `${diffMinutes}m ago`;
+      if (diffHours < 24) return `${diffHours}h ago`;
+      if (diffDays < 7) return `${diffDays}d ago`;
+      return date.toLocaleDateString();
+    }
+
+
+    // --- Initialization ---
+    async function initializeApp() {
+      // Load initial state if any (though state fields are memory-only here)
+      // For my_posts, we'd typically load from cloud for persistence, but spec says 'memory'.
+      // So my_posts will only contain posts made during the current session.
+
+      // Initial render
+      render();
+
+      // Start cloud subscription for public timeline
+      subscribeToTimeline();
+    }
+
+    initializeApp();
+  </script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+{
+  "meta": {
+    "slug": "microblog",
+    "name": "Microblog",
+    "description": "A social microblogging app where users can post short messages, view a public timeline of all tweets, and manage their own profile with tweet history.",
+    "tier": "T3",
+    "version": "0.1.0"
+  },
+  "screens": [
+    {
+      "id": "timeline",
+      "title": "Timeline",
+      "blocks": [
+        {
+          "type": "header",
+          "text": "Public Timeline"
+        },
+        {
+          "type": "input",
+          "name": "new_post_content",
+          "placeholder": "What's happening?",
+          "field": "new_post_content"
+        },
+        {
+          "type": "button",
+          "label": "Post",
+          "action_id": "post_message",
+          "style": "primary"
+        },
+        {
+          "type": "list",
+          "source": {
+            "kind": "cloud",
+            "scope": "private:microblog",
+            "limit": 50
+          },
+          "render_template": "concat($.value.content, \" - by \", $.value.author_id)"
+        },
+        {
+          "type": "button",
+          "label": "My Profile",
+          "action_id": "post_message",
+          "style": "secondary"
+        }
+      ]
+    },
+    {
+      "id": "profile",
+      "title": "My Profile",
+      "blocks": [
+        {
+          "type": "header",
+          "text": "My Profile"
+        },
+        {
+          "type": "stat",
+          "label": "My Posts",
+          "value_expr": "length($.my_posts)"
+        },
+        {
+          "type": "list",
+          "source": {
+            "kind": "state",
+            "field": "my_posts",
+            "limit": 50
+          },
+          "render_template": "$.value.content"
+        },
+        {
+          "type": "button",
+          "label": "Back to Timeline",
+          "action_id": "post_message",
+          "style": "secondary"
+        }
+      ]
+    }
+  ],
+  "state_model": {
+    "fields": [
+      {
+        "key": "new_post_content",
+        "type": "string",
+        "initial": "",
+        "persist": "memory"
+      },
+      {
+        "key": "my_posts",
+        "type": "list",
+        "initial": [],
+        "persist": "memory"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "post_message",
+      "trigger": "tap",
+      "effect": {
+        "kind": "sequence",
+        "effects": [
+          {
+            "kind": "cloud_write",
+            "scope": "private:microblog",
+            "key_expr": "concat(now(), \"_\", uuid())",
+            "value_expr": "concat(\"{\\\"content\\\":\\\"\", $.new_post_content, \"\\\", \\\"author_id\\\":\\\"\", $.user.id, \"\\\", \\\"timestamp\\\": \", now(), \"}\")"
+          },
+          {
+            "kind": "state_set",
+            "field": "new_post_content",
+            "value_expr": "\"\""
+          }
+        ]
+      }
+    },
+    {
+      "id": "navigate_to_profile",
+      "trigger": "tap",
+      "effect": {
+        "kind": "navigate",
+        "screen_id": "profile"
+      }
+    },
+    {
+      "id": "navigate_to_timeline",
+      "trigger": "tap",
+      "effect": {
+        "kind": "navigate",
+        "screen_id": "timeline"
+      }
+    }
+  ],
+  "capabilities": {
+    "storage": {
+      "shared": [
+        "microblog-posts"
+      ]
+    },
+    "fetch": [],
+    "camera": false,
+    "location": false,
+    "notifications": false,
+    "agent_ask": false
+  },
+  "data_sharing": [
+    {
+      "mode": "publish",
+      "topic": "microblog-posts",
+      "schema_ref": "brogent://schemas/microblog-posts.v1.json",
+      "data_classification": "public",
+      "sample_record": {
+        "id": "sample",
+        "content": ""
+      }
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    },
+    {
+      "kind": "element_present",
+      "selector": "input[name=new_post_content]",
+      "screen_id": "timeline"
+    },
+    {
+      "kind": "element_present",
+      "selector": "[data-action=post_message]",
+      "screen_id": "timeline"
+    },
+    {
+      "kind": "input_then_state_changes",
+      "input_selector": "input[name=new_post_content]",
+      "input_value": "Hello world",
+      "expected_field": "new_post_content",
+      "expected_value": "Hello world"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=post_message]",
+      "screen_id": "timeline"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=navigate_to_profile]",
+      "screen_id": "timeline"
+    },
+    {
+      "kind": "list_renders_after_action",
+      "list_selector": "[data-source]",
+      "action_id": "post_message",
+      "min_items_after": 1
+    },
+    {
+      "kind": "input_then_state_changes",
+      "input_selector": "input[name=\"new_post_content\"]",
+      "input_value": "__test_value__",
+      "expected_field": "new_post_content",
+      "expected_value": "__test_value__"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"post_message\"]",
+      "screen_id": "timeline"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"navigate_to_profile\"]",
+      "screen_id": "timeline"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"navigate_to_timeline\"]",
+      "screen_id": "timeline"
+    },
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    }
+  ]
+}
