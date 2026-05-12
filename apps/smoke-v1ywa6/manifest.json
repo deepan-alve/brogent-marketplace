@@ -1,0 +1,16 @@
+{
+  "slug": "smoke-v1ywa6",
+  "name": "Brogent Smoke Test",
+  "description": "Auto-generated smoke test from publisher agent",
+  "tier": "T1",
+  "version": "0.1.0",
+  "entry": "index.html",
+  "capabilities": {
+    "storage": "none",
+    "fetch": [],
+    "camera": false,
+    "location": false,
+    "notifications": false,
+    "agent_ask": false
+  }
+}
