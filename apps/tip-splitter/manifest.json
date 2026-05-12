@@ -1,0 +1,25 @@
+{
+  "slug": "tip-splitter",
+  "name": "Tip Splitter",
+  "description": "A tip splitter that calculates tip amounts, splits bills, and remembers the last five tips to display their average.",
+  "version": "0.1.0",
+  "tier": "T3",
+  "capabilities": {
+    "storage": "private",
+    "fetch": [],
+    "camera": false,
+    "location": false,
+    "notifications": false,
+    "agent_ask": false
+  },
+  "data_sharing": [],
+  "generated_by": {
+    "run_id": "bwh2mk37mo",
+    "orchestrator_version": "0.1.0",
+    "timestamp": "2026-05-12T15:00:41.234Z",
+    "model": "gemini-2.5-pro+flash"
+  },
+  "score": 56.9,
+  "degraded": true,
+  "entry": "index.html"
+}

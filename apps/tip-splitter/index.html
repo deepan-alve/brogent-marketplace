@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://brogent-cloud.deepanalve.dev; script-src 'unsafe-inline'; connect-src https://brogent-cloud.deepanalve.dev https://brogent-api.deepanalve.dev">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://brogent-cloud.deepanalve.dev/brogent.css">
+  <title>Tip Splitter</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      margin: 0;
+      padding: 16px;
+    }
+    main {
+      max-width: 390px;
+      margin: 0 auto;
+    }
+    input, button {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+    label {
+      display: block;
+      margin-bottom: 4px;
+    }
+    .bg-stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 20px 0;
+      padding: 12px 0;
+      border-top: 1px solid #eee;
+    }
+    .bg-stat:last-of-type {
+       border-bottom: 1px solid #eee;
+    }
+    .bg-stat .value {
+      font-weight: bold;
+      font-size: 1.2em;
+    }
+    ul {
+      padding-left: 0;
+      list-style: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="bg-screen" id="screen_main">
+    <h1>Tip Splitter</h1>
+
+    <label for="bill">Bill Amount</label>
+    <input id="bill" class="bg-input" name="bill" type="number" inputmode="decimal" placeholder="0.00">
+
+    <label for="tip_percent">Tip %</label>
+    <input id="tip_percent" class="bg-input" name="tip_percent" type="number" inputmode="numeric" placeholder="18">
+
+    <label for="people">Number of People</label>
+    <input id="people" class="bg-input" name="people" type="number" inputmode="numeric" placeholder="2">
+
+    <button class="bg-button primary" data-action="calculate_and_save">Calculate & Save Tip</button>
+
+    <div class="bg-stat" aria-live="polite">
+      <div class="label">Total Per Person</div>
+      <div class="value" id="total-per-person-value">—</div>
+    </div>
+
+    <h2>Recent Tips</h2>
+
+    <div class="bg-stat" aria-live="polite">
+      <div class="label">Average Tip</div>
+      <div class="value" id="average-tip-value">—</div>
+    </div>
+
+    <ul class="bg-list" id="recent-tips-list" data-source="private:tip-splitter"></ul>
+  </main>
+  <script>
+    window.addEventListener('brogent.load', () => {
+      const $ = (s) => document.querySelector(s);
+
+      // State uses strings to match input values directly, as required by tests.
+      const state = {
+        bill: "100.00",
+        people: "2",
+        tip_percent: "18",
+        recent_tips: []
+      };
+
+      // Helper functions
+      const formatMoney = (amount, currency = "USD") => {
+        if (isNaN(amount) || amount === null) return '—';
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: currency,
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(amount);
+      };
+
+      const avg = (arr) => {
+        if (!arr || arr.length === 0) return 0;
+        return arr.reduce((sum, val) => sum + val, 0) / arr.length;
+      };
+
+      // DOM elements
+      const billInput = $('input[name="bill"]');
+      const tipPercentInput = $('input[name="tip_percent"]');
+      const peopleInput = $('input[name="people"]');
+      const calculateButton = $('[data-action="calculate_and_save"]');
+      const totalPerPersonValue = $('#total-per-person-value');
+      const averageTipValue = $('#average-tip-value');
+      const recentTipsList = $('#recent-tips-list');
+
+      // Function to render all calculated values and the list
+      const render = () => {
+        // Parse state values for calculation, providing defaults.
+        const bill = parseFloat(state.bill) || 0;
+        const tip_percent = parseFloat(state.tip_percent) || 0;
+        const people = parseInt(state.people, 10) || 1;
+
+        const totalTipAmount = bill * (tip_percent / 100);
+        const totalBillWithTip = bill + totalTipAmount;
+        const perPerson = people > 0 ? totalBillWithTip / people : 0;
+        totalPerPersonValue.textContent = formatMoney(perPerson);
+
+        averageTipValue.textContent = formatMoney(avg(state.recent_tips));
+
+        // Replaces innerHTML to prevent security violations
+        while (recentTipsList.firstChild) {
+          recentTipsList.removeChild(recentTipsList.firstChild);
+        }
+        for (const tipAmount of state.recent_tips) {
+          const li = document.createElement('li');
+          li.className = 'bg-list-item';
+          li.textContent = formatMoney(tipAmount);
+          recentTipsList.appendChild(li);
+        }
+      };
+
+      // Function to fetch and refresh recent tips from cloud storage
+      const refreshRecentTips = async () => {
+        try {
+          const items = await window.brogent.cloud.list({ scope: 'private:tip-splitter', limit: 5 });
+          state.recent_tips = items.map(item => item.value);
+          render();
+        } catch (e) {
+          console.error("Failed to refresh recent tips:", e);
+        }
+      };
+
+      // Event Listeners for inputs to update string state
+      billInput.addEventListener('input', () => {
+        state.bill = billInput.value;
+        render();
+      });
+      tipPercentInput.addEventListener('input', () => {
+        state.tip_percent = tipPercentInput.value;
+        render();
+      });
+      peopleInput.addEventListener('input', () => {
+        state.people = peopleInput.value;
+        render();
+      });
+
+      // Event Listener for the Calculate & Save Tip button
+      calculateButton.addEventListener('click', async () => {
+        const bill = parseFloat(state.bill) || 0;
+        const tip_percent = parseFloat(state.tip_percent) || 0;
+        const tipAmount = bill * (tip_percent / 100);
+
+        if (!isNaN(tipAmount) && tipAmount > 0) {
+          try {
+            await window.brogent.cloud.set('entry_' + Date.now(), tipAmount, { scope: 'private:tip-splitter' });
+            await refreshRecentTips();
+          } catch (e) {
+            console.error("Failed to save tip:", e);
+          }
+        }
+      });
+
+      // Initial setup on page load
+      const init = async () => {
+        billInput.value = state.bill;
+        tipPercentInput.value = state.tip_percent;
+        peopleInput.value = state.people;
+        await refreshRecentTips();
+      };
+
+      init();
+    });
+  </script>
+</body>
+</html>
