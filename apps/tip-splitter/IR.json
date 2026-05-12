@@ -1,0 +1,211 @@
+{
+  "meta": {
+    "slug": "tip-splitter",
+    "name": "Tip Splitter",
+    "description": "Calculates tip amounts, splits bills, and stores the last five tip calculations to display their average.",
+    "tier": "T3",
+    "version": "0.1.0"
+  },
+  "screens": [
+    {
+      "id": "main",
+      "title": "Tip Splitter",
+      "blocks": [
+        {
+          "type": "header",
+          "text": "Tip Splitter"
+        },
+        {
+          "type": "input",
+          "name": "bill",
+          "placeholder": "Bill amount",
+          "field": "bill"
+        },
+        {
+          "type": "input",
+          "name": "tip_percent",
+          "placeholder": "15",
+          "field": "tip_percent"
+        },
+        {
+          "type": "input",
+          "name": "people",
+          "placeholder": "1",
+          "field": "people"
+        },
+        {
+          "type": "button",
+          "label": "Calculate & Save",
+          "action_id": "calculate_and_save",
+          "style": "primary"
+        },
+        {
+          "type": "stat",
+          "label": "Total Per Person",
+          "value_expr": "format_money($.result_per_person, \"USD\")"
+        },
+        {
+          "type": "stat",
+          "label": "Average Tip Amount",
+          "value_expr": "format_money($.average_tip_amount, \"USD\")"
+        },
+        {
+          "type": "header",
+          "text": "History"
+        },
+        {
+          "type": "list",
+          "source": {
+            "kind": "cloud",
+            "scope": "private:tip-splitter",
+            "limit": 50
+          },
+          "render_template": "concat(\"Bill: \", format_money($.value.bill, \"USD\"), \" | Tip: \", format_money($.value.total_tip, \"USD\"))"
+        }
+      ]
+    }
+  ],
+  "state_model": {
+    "fields": [
+      {
+        "key": "bill",
+        "type": "number",
+        "initial": 0,
+        "persist": "memory"
+      },
+      {
+        "key": "tip_percent",
+        "type": "number",
+        "initial": 15,
+        "persist": "memory"
+      },
+      {
+        "key": "people",
+        "type": "number",
+        "initial": 1,
+        "persist": "memory"
+      },
+      {
+        "key": "result_per_person",
+        "type": "number",
+        "initial": 0,
+        "persist": "memory"
+      },
+      {
+        "key": "average_tip_amount",
+        "type": "number",
+        "initial": 0,
+        "persist": "memory"
+      },
+      {
+        "key": "tip_to_save",
+        "type": "json",
+        "persist": "memory"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "calculate_and_save",
+      "trigger": "tap",
+      "effect": {
+        "kind": "sequence",
+        "effects": [
+          {
+            "kind": "state_set",
+            "field": "result_per_person",
+            "value_expr": "($.bill * (1 + $.tip_percent / 100)) / $.people"
+          },
+          {
+            "kind": "state_set",
+            "field": "tip_to_save",
+            "value_expr": "{ \"bill\": $.bill, \"tip_percent\": $.tip_percent, \"people\": $.people, \"total_tip\": ($.bill * $.tip_percent / 100), \"total_bill\": ($.bill * (1 + $.tip_percent / 100)), \"total_per_person\": (($.bill * (1 + $.tip_percent / 100)) / $.people), \"timestamp\": now() }"
+          },
+          {
+            "kind": "cloud_write",
+            "scope": "private:tip-splitter",
+            "key_expr": "concat(\"tip_\", now())",
+            "value_expr": "$.tip_to_save"
+          },
+          {
+            "kind": "state_set",
+            "field": "bill",
+            "value_expr": "0"
+          }
+        ]
+      }
+    }
+  ],
+  "capabilities": {
+    "storage": "private",
+    "fetch": [],
+    "camera": false,
+    "location": false,
+    "notifications": false,
+    "agent_ask": false
+  },
+  "data_sharing": [],
+  "acceptance_criteria": [
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    },
+    {
+      "kind": "element_present",
+      "selector": "input[name=bill]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "input_then_state_changes",
+      "input_selector": "input[name=bill]",
+      "input_value": "100",
+      "expected_field": "bill",
+      "expected_value": "100"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=calculate_and_save]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "list_renders_after_action",
+      "list_selector": "[data-source*='private:tip-splitter']",
+      "action_id": "calculate_and_save",
+      "min_items_after": 1
+    },
+    {
+      "kind": "input_then_state_changes",
+      "input_selector": "input[name=\"bill\"]",
+      "input_value": "__test_value__",
+      "expected_field": "bill",
+      "expected_value": "__test_value__"
+    },
+    {
+      "kind": "input_then_state_changes",
+      "input_selector": "input[name=\"tip_percent\"]",
+      "input_value": "__test_value__",
+      "expected_field": "tip_percent",
+      "expected_value": "__test_value__"
+    },
+    {
+      "kind": "input_then_state_changes",
+      "input_selector": "input[name=\"people\"]",
+      "input_value": "__test_value__",
+      "expected_field": "people",
+      "expected_value": "__test_value__"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"calculate_and_save\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    }
+  ]
+}
