@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://brogent-cloud.deepanalve.dev; connect-src https://brogent-cloud.deepanalve.dev https://brogent-api.deepanalve.dev">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <link rel="stylesheet" href="https://brogent-cloud.deepanalve.dev/brogent.css">
+  <title>Calculator</title>
+  <style>
+    :root {
+      --bg-color: #1A1A1A;
+      --surface-color: #2C2C2C;
+      --text-color: #E0E0E0;
+      --subtle-text-color: #999;
+      --accent-color: #6A99D7;
+      --border-radius: 8px;
+      --spacing-unit: 16px;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start; /* Align content to the top */
+      min-height: 100dvh;
+      box-sizing: border-box;
+    }
+
+    main {
+      width: 100%;
+      max-width: 360px; /* Constrain width for a focused experience */
+      padding: var(--spacing-unit);
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-unit);
+      box-sizing: border-box;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin: 0 0 var(--spacing-unit);
+      text-align: center;
+      color: var(--text-color);
+    }
+
+    .display-container {
+      background-color: var(--surface-color);
+      border-radius: var(--border-radius);
+      padding: var(--spacing-unit);
+      text-align: right;
+      min-height: 88px; /* Generous height for display */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .display-label {
+      font-size: 14px;
+      color: var(--subtle-text-color);
+      margin-bottom: 4px;
+    }
+
+    .display-value {
+      font-size: 48px;
+      font-weight: 500;
+      line-height: 1;
+      color: var(--text-color);
+      overflow-x: auto; /* Allow horizontal scroll for long numbers */
+      -webkit-overflow-scrolling: touch;
+      white-space: nowrap;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px var(--spacing-unit);
+      background-color: var(--surface-color);
+      border: 1px solid #444;
+      border-radius: var(--border-radius);
+      color: var(--text-color);
+      font-size: 16px;
+      box-sizing: border-box;
+      min-height: 44px; /* Minimum tap target size */
+      -webkit-appearance: none; /* Remove default input styles */
+      appearance: none;
+    }
+
+    input::placeholder {
+      color: var(--subtle-text-color);
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 2px rgba(106, 153, 215, 0.5);
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr); /* 2 columns for operators */
+      gap: var(--spacing-unit);
+    }
+
+    button {
+      width: 100%;
+      padding: var(--spacing-unit) 0;
+      border: none;
+      border-radius: var(--border-radius);
+      font-size: 24px; /* Larger font for operators */
+      font-weight: 500;
+      cursor: pointer;
+      min-height: 60px; /* Larger tap target for calculator buttons */
+      box-sizing: border-box;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    button[data-action="add"],
+    button[data-action="subtract"],
+    button[data-action="multiply"],
+    button[data-action="divide"] {
+      background-color: var(--accent-color);
+      color: var(--bg-color); /* Dark text on accent */
+    }
+
+    button[data-action="add"]:hover,
+    button[data-action="subtract"]:hover,
+    button[data-action="multiply"]:hover,
+    button[data-action="divide"]:hover {
+      background-color: #5A8CC2; /* Slightly darker accent on hover */
+    }
+
+    button[data-action="clear"] {
+      background-color: #444;
+      color: var(--text-color);
+      font-size: 18px; /* Slightly smaller for clear button */
+    }
+
+    button[data-action="clear"]:hover {
+      background-color: #555;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--accent-color);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="bg-screen" id="screen_main">
+    <h1>Calculator</h1>
+
+    <div class="display-container">
+      <div class="display-label">Result</div>
+      <div class="display-value" id="result-display">0</div>
+    </div>
+
+    <input type="text" name="operand1" placeholder="First number" inputmode="decimal">
+    <input type="text" name="operand2" placeholder="Second number" inputmode="decimal">
+
+    <div class="keypad-grid">
+      <button data-action="add">+</button>
+      <button data-action="subtract">—</button>
+      <button data-action="multiply">×</button>
+      <button data-action="divide">÷</button>
+    </div>
+
+    <button data-action="clear">Clear</button>
+  </main>
+
+  <script>
+    const appState = {
+      operand1: "",
+      operand2: "",
+      result: "0"
+    };
+
+    const resultDisplay = document.getElementById('result-display');
+    const operand1Input = document.querySelector('input[name="operand1"]');
+    const operand2Input = document.querySelector('input[name="operand2"]');
+    const mainScreen = document.getElementById('screen_main');
+
+    function render() {
+      resultDisplay.textContent = appState.result;
+      operand1Input.value = appState.operand1;
+      operand2Input.value = appState.operand2;
+      if (window.brogent) {
+        window.brogent.render();
+      }
+    }
+
+    function parseNumber(value) {
+      if (value === null || value.trim() === '') return 0;
+      const num = parseFloat(value);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function handleAction(actionId) {
+      const num1 = parseNumber(appState.operand1);
+      const num2 = parseNumber(appState.operand2);
+      let newResult;
+
+      switch (actionId) {
+        case 'add':
+          newResult = num1 + num2;
+          break;
+        case 'subtract':
+          newResult = num1 - num2;
+          break;
+        case 'multiply':
+          newResult = num1 * num2;
+          break;
+        case 'divide':
+          if (num2 === 0) {
+            newResult = 'Error';
+          } else {
+            newResult = num1 / num2;
+          }
+          break;
+        case 'clear':
+          appState.operand1 = "";
+          appState.operand2 = "";
+          appState.result = "0";
+          render();
+          return; // Exit early for clear
+        default:
+          return;
+      }
+      appState.result = String(newResult);
+      render();
+    }
+
+    function handleInputChange(event) {
+      const { name, value } = event.target;
+      if (name in appState) {
+        appState[name] = value;
+      }
+      if (window.brogent) {
+        window.brogent.render();
+      }
+    }
+
+    function setupEventListeners() {
+      operand1Input.addEventListener('input', handleInputChange);
+      operand2Input.addEventListener('input', handleInputChange);
+
+      mainScreen.querySelectorAll('button[data-action]').forEach(button => {
+        button.addEventListener('click', (event) => {
+          handleAction(event.currentTarget.dataset.action);
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      render(); // Initial render of state
+      setupEventListeners();
+    });
+  </script>
+</body>
+</html>

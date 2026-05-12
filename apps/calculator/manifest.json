@@ -1,0 +1,25 @@
+{
+  "slug": "calculator",
+  "name": "Calculator",
+  "description": "A simple calculator app for performing basic arithmetic operations with a clear display.",
+  "version": "0.1.0",
+  "tier": "T1",
+  "capabilities": {
+    "storage": "none",
+    "fetch": [],
+    "camera": false,
+    "location": false,
+    "notifications": false,
+    "agent_ask": false
+  },
+  "data_sharing": [],
+  "generated_by": {
+    "run_id": "f6squn5di7",
+    "orchestrator_version": "0.1.0",
+    "timestamp": "2026-05-12T16:44:41.659Z",
+    "model": "gemini-2.5-pro+flash"
+  },
+  "score": 80,
+  "degraded": false,
+  "entry": "index.html"
+}
