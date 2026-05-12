@@ -1,0 +1,167 @@
+{
+  "meta": {
+    "slug": "water-habit-tracker",
+    "name": "Water Habit Tracker",
+    "description": "A habit tracker that helps users log daily water intake, visualize progress, track their streak, and see their daily consumption.",
+    "tier": "T3",
+    "version": "0.1.0"
+  },
+  "screens": [
+    {
+      "id": "main",
+      "title": "Water Tracker",
+      "blocks": [
+        {
+          "type": "header",
+          "text": "Water Streak"
+        },
+        {
+          "type": "stat",
+          "label": "Current Streak",
+          "value_expr": "concat($.streak, ' ', pluralize($.streak, 'day', 'days'))"
+        },
+        {
+          "type": "stat",
+          "label": "Glasses Today",
+          "value_expr": "concat($.glasses_today, ' ', pluralize($.glasses_today, 'glass', 'glasses'))"
+        },
+        {
+          "type": "button",
+          "label": "Log a Glass",
+          "action_id": "reset_if_new_day",
+          "style": "primary"
+        },
+        {
+          "type": "text",
+          "text": "This Week"
+        },
+        {
+          "type": "list",
+          "source": {
+            "kind": "cloud",
+            "scope": "private:water-habit-tracker",
+            "limit": 50
+          },
+          "render_template": "concat(replace($.key, 'log_', ''), ': ', $.value, ' glasses')"
+        }
+      ]
+    }
+  ],
+  "state_model": {
+    "fields": [
+      {
+        "key": "streak",
+        "type": "number",
+        "initial": 0,
+        "persist": "private"
+      },
+      {
+        "key": "glasses_today",
+        "type": "number",
+        "initial": 0,
+        "persist": "private"
+      },
+      {
+        "key": "last_log_date",
+        "type": "string",
+        "initial": "",
+        "persist": "private"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "reset_if_new_day",
+      "trigger": "open",
+      "effect": {
+        "kind": "state_set",
+        "field": "glasses_today",
+        "value_expr": "0"
+      }
+    },
+    {
+      "id": "log_glass",
+      "trigger": "tap",
+      "effect": {
+        "kind": "sequence",
+        "effects": [
+          {
+            "kind": "state_set",
+            "field": "glasses_today",
+            "value_expr": "$.glasses_today + 1"
+          },
+          {
+            "kind": "state_set",
+            "field": "streak",
+            "value_expr": "$.streak + 1"
+          },
+          {
+            "kind": "state_set",
+            "field": "last_log_date",
+            "value_expr": "format_date(now(), 'YYYY-MM-DD')"
+          },
+          {
+            "kind": "cloud_write",
+            "scope": "private:water-habit-tracker",
+            "key_expr": "concat('log_', format_date(now(), 'YYYY-MM-DD'))",
+            "value_expr": "$.glasses_today + 1"
+          }
+        ]
+      }
+    }
+  ],
+  "capabilities": {
+    "storage": "private",
+    "fetch": [],
+    "camera": false,
+    "location": false,
+    "notifications": false,
+    "agent_ask": false
+  },
+  "data_sharing": [],
+  "acceptance_criteria": [
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    },
+    {
+      "kind": "element_present",
+      "selector": "[data-action=log_glass]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=log_glass]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "list_renders_after_action",
+      "list_selector": "[data-source]",
+      "action_id": "log_glass",
+      "min_items_after": 1
+    },
+    {
+      "kind": "text_visible",
+      "text": "Current Streak",
+      "screen_id": "main"
+    },
+    {
+      "kind": "text_visible",
+      "text": "Glasses Today",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"log_glass\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    }
+  ]
+}
