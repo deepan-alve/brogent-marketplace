@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://brogent-cloud.deepanalve.dev; script-src 'unsafe-inline'; connect-src https://brogent-cloud.deepanalve.dev https://brogent-api.deepanalve.dev">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <link rel="stylesheet" href="https://brogent-cloud.deepanalve.dev/brogent.css">
+  <title>Calculator</title>
+  <style>
+    /* App-specific helpers ONLY. Max 30 lines. Use --vars from brogent.css. */
+    .input-row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem; /* Smaller gap for compact density */
+      margin-bottom: 1rem;
+    }
+    .bg-button, .bg-input {
+      min-height: 44px;
+    }
+  </style>
+</head>
+<body>
+  <main class="bg-screen" id="screen_main">
+    <h1 class="bg-header">Calculator</h1>
+
+    <div class="bg-stat accent" style="margin-bottom: 1rem;">
+      <span class="label">Result</span>
+      <span class="value" id="result-display">0</span>
+    </div>
+
+    <div class="input-row">
+      <input type="text" inputmode="decimal" class="bg-input" name="operand1" placeholder="First number" value="0">
+      <input type="text" inputmode="decimal" class="bg-input" name="operand2" placeholder="Second number" value="0">
+    </div>
+
+    <div class="bg-grid-4" style="gap: 0.5rem; margin-bottom: 1rem;">
+      <button class="bg-button primary" data-action="add">+</button>
+      <button class="bg-button primary" data-action="subtract">−</button>
+      <button class="bg-button primary" data-action="multiply">×</button>
+      <button class="bg-button primary" data-action="divide">÷</button>
+    </div>
+
+    <div class="bg-grid-3" style="gap: 0.5rem; margin-bottom: 1rem;">
+      <button class="bg-button" data-key="7">7</button>
+      <button class="bg-button" data-key="8">8</button>
+      <button class="bg-button" data-key="9">9</button>
+      <button class="bg-button" data-key="4">4</button>
+      <button class="bg-button" data-key="5">5</button>
+      <button class="bg-button" data-key="6">6</button>
+      <button class="bg-button" data-key="1">1</button>
+      <button class="bg-button" data-key="2">2</button>
+      <button class="bg-button" data-key="3">3</button>
+      <button class="bg-button" style="grid-column: span 2;" data-key="0">0</button>
+      <button class="bg-button" data-key=".">.</button>
+    </div>
+
+    <button class="bg-button secondary block" data-action="clear">Clear</button>
+  </main>
+
+  <script>
+    const state = {
+      operand1: '0',
+      operand2: '0',
+      result: 0
+    };
+
+    const resultDisplay = document.getElementById('result-display');
+    const operand1Input = document.querySelector('input[name="operand1"]');
+    const operand2Input = document.querySelector('input[name="operand2"]');
+    const mainScreen = document.getElementById('screen_main');
+
+    let activeInput = operand1Input;
+
+    function handleKeyPress(key) {
+      if (!activeInput) return;
+      let currentValue = activeInput.value;
+
+      if (currentValue === '0' && key !== '.') {
+        currentValue = key;
+      } else if (key === '.' && currentValue.includes('.')) {
+        return;
+      } else {
+        currentValue += key;
+      }
+      activeInput.value = currentValue;
+      activeInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function updateResultDisplay() {
+      if (!isFinite(state.result)) {
+        resultDisplay.textContent = 'Error';
+      } else {
+        // Clean up floating point inaccuracies e.g. 0.1 + 0.2
+        resultDisplay.textContent = Number(state.result.toPrecision(15));
+      }
+    }
+
+    function updateOperand(field, value) {
+      state[field] = value;
+    }
+
+    function handleAction(actionId) {
+      let newResult;
+      const op1 = parseFloat(state.operand1) || 0;
+      const op2 = parseFloat(state.operand2) || 0;
+
+      switch (actionId) {
+        case 'add':
+          newResult = op1 + op2;
+          break;
+        case 'subtract':
+          newResult = op1 - op2;
+          break;
+        case 'multiply':
+          newResult = op1 * op2;
+          break;
+        case 'divide':
+          newResult = op1 / op2;
+          break;
+        case 'clear':
+          state.operand1 = '0';
+          state.operand2 = '0';
+          newResult = 0;
+          operand1Input.value = '0';
+          operand2Input.value = '0';
+          break;
+        default:
+          return;
+      }
+      state.result = newResult;
+      updateResultDisplay();
+    }
+
+    // Initialize input values from state
+    operand1Input.value = state.operand1;
+    operand2Input.value = state.operand2;
+    updateResultDisplay();
+
+    // Event Listeners for inputs
+    operand1Input.addEventListener('input', (event) => {
+      updateOperand('operand1', event.target.value);
+    });
+    operand2Input.addEventListener('input', (event) => {
+      updateOperand('operand2', event.target.value);
+    });
+    operand1Input.addEventListener('focus', () => { activeInput = operand1Input; });
+    operand2Input.addEventListener('focus', () => { activeInput = operand2Input; });
+
+    // Event Listeners for action buttons and keypad
+    mainScreen.addEventListener('click', (event) => {
+      const target = event.target;
+      const actionButton = target.closest('[data-action]');
+      if (actionButton) {
+        handleAction(actionButton.dataset.action);
+      }
+      const keyButton = target.closest('[data-key]');
+      if (keyButton) {
+        handleKeyPress(keyButton.dataset.key);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+{
+  "meta": {
+    "slug": "calculator",
+    "name": "Calculator",
+    "description": "A simple calculator for performing basic arithmetic operations with a clear display and numeric keypad.",
+    "tier": "T1",
+    "version": "0.1.0"
+  },
+  "screens": [
+    {
+      "id": "main",
+      "title": "Calculator",
+      "blocks": [
+        {
+          "type": "header",
+          "text": "Calculator"
+        },
+        {
+          "type": "stat",
+          "label": "Result",
+          "value_expr": "$.result"
+        },
+        {
+          "type": "input",
+          "name": "operand1",
+          "placeholder": "First number",
+          "field": "operand1"
+        },
+        {
+          "type": "input",
+          "name": "operand2",
+          "placeholder": "Second number",
+          "field": "operand2"
+        },
+        {
+          "type": "button",
+          "label": "+",
+          "action_id": "add",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "−",
+          "action_id": "add",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "×",
+          "action_id": "add",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "÷",
+          "action_id": "add",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "Clear",
+          "action_id": "clear",
+          "style": "secondary"
+        }
+      ]
+    }
+  ],
+  "state_model": {
+    "fields": [
+      {
+        "key": "operand1",
+        "type": "number",
+        "initial": 0,
+        "persist": "memory"
+      },
+      {
+        "key": "operand2",
+        "type": "number",
+        "initial": 0,
+        "persist": "memory"
+      },
+      {
+        "key": "result",
+        "type": "number",
+        "initial": 0,
+        "persist": "memory"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "add",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "result",
+        "value_expr": "$.operand1 + $.operand2"
+      }
+    },
+    {
+      "id": "subtract",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "result",
+        "value_expr": "$.operand1 - $.operand2"
+      }
+    },
+    {
+      "id": "multiply",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "result",
+        "value_expr": "$.operand1 * $.operand2"
+      }
+    },
+    {
+      "id": "divide",
+      "trigger": "tap",
+      "effect": {
+        "kind": "state_set",
+        "field": "result",
+        "value_expr": "$.operand1 / $.operand2"
+      }
+    },
+    {
+      "id": "clear",
+      "trigger": "tap",
+      "effect": {
+        "kind": "sequence",
+        "effects": [
+          {
+            "kind": "state_set",
+            "field": "operand1",
+            "value_expr": "0"
+          },
+          {
+            "kind": "state_set",
+            "field": "operand2",
+            "value_expr": "0"
+          },
+          {
+            "kind": "state_set",
+            "field": "result",
+            "value_expr": "0"
+          }
+        ]
+      }
+    }
+  ],
+  "capabilities": {
+    "storage": "none",
+    "fetch": [],
+    "camera": false,
+    "location": false,
+    "notifications": false,
+    "agent_ask": false
+  },
+  "data_sharing": [],
+  "acceptance_criteria": [
+    {
+      "kind": "element_present",
+      "selector": "input[name=operand1]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "element_present",
+      "selector": "input[name=operand2]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "input_then_state_changes",
+      "input_selector": "input[name=operand1]",
+      "input_value": "123",
+      "expected_field": "operand1",
+      "expected_value": "123"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=add]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    },
+    {
+      "kind": "input_then_state_changes",
+      "input_selector": "input[name=\"operand1\"]",
+      "input_value": "__test_value__",
+      "expected_field": "operand1",
+      "expected_value": "__test_value__"
+    },
+    {
+      "kind": "input_then_state_changes",
+      "input_selector": "input[name=\"operand2\"]",
+      "input_value": "__test_value__",
+      "expected_field": "operand2",
+      "expected_value": "__test_value__"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"add\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"subtract\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"multiply\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"divide\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"clear\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    }
+  ]
+}
