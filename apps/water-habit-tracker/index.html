@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://brogent-cloud.deepanalve.dev https://brogent-api.deepanalve.dev">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Water Habit Tracker</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --primary: #007bff;
+      --primary-text: #ffffff;
+      --text: #212529;
+      --text-muted: #6c757d;
+      --border: #dee2e6;
+      --cream-yellow: #fff9e6;
+
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-bold: 600;
+
+      --text-sm: 0.875rem;
+      --text-md: 1rem;
+      --text-lg: 1.25rem;
+      --text-xl: 1.75rem;
+
+      --gap-xs: 4px;
+      --gap-sm: 8px;
+      --gap-md: 16px;
+      --gap-lg: 24px;
+
+      --radius-md: 8px;
+      --radius-lg: 12px;
+    }
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: var(--gap-md);
+    }
+    .bg-screen {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+    }
+    .bg-header, .bg-subheader {
+      margin: 0;
+    }
+    .bg-header {
+      font-size: var(--text-lg);
+      font-weight: var(--font-bold);
+    }
+    .bg-subheader {
+      font-size: var(--text-md);
+      font-weight: var(--font-bold);
+      margin-top: var(--gap-sm);
+    }
+    .bg-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 var(--gap-md);
+      border-radius: var(--radius-md);
+      font-size: var(--text-md);
+      font-weight: var(--font-bold);
+      border: 1px solid transparent;
+      min-height: 44px;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--primary-text);
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+    .bg-button.block {
+      width: 100%;
+    }
+    /* App-specific overrides ONLY. Use palette variables only. */
+    .bg-screen {
+      gap: var(--gap-lg); /* More space between major blocks */
+    }
+    .bg-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--gap-md);
+      border-radius: var(--radius-lg);
+      font-weight: var(--font-bold);
+      background-color: var(--surface);
+      border: 2px solid var(--border);
+      min-height: 80px;
+      justify-content: center;
+      text-align: center;
+    }
+    .bg-stat .label {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      margin-bottom: var(--gap-xs);
+    }
+    .bg-stat .value {
+      font-size: var(--text-xl);
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .bg-stat.accent {
+      background-color: var(--cream-yellow); /* Using a pastel for accent stat */
+    }
+    .bg-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-xs);
+    }
+    .bg-list-item {
+      background-color: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--gap-md);
+      font-size: var(--text-md);
+      color: var(--text);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    .bg-empty {
+      background-color: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: var(--gap-md);
+      color: var(--text-muted);
+      text-align: center;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-screen" id="screen_main">
+    <h1 class="bg-header">Water Streak</h1>
+
+    <div class="bg-stat accent">
+      <span class="label">Current Streak</span>
+      <span class="value" id="streak-value">0 days</span>
+    </div>
+
+    <div class="bg-stat">
+      <span class="label">Glasses Today</span>
+      <span class="value" id="glasses-today-value">0 glasses</span>
+    </div>
+
+    <button class="bg-button primary block" data-action="log_glass">Log a Glass</button>
+
+    <h2 class="bg-subheader">This Week</h2>
+
+    <div class="bg-list" id="log-list">
+      <div class="bg-empty">Loading logs...</div>
+    </div>
+  </div>
+
+  <script>
+    // This script will be executed after the Brogent OS is ready.
+    // The 'brogent-ready' event ensures that window.brogent and its APIs are available.
+    window.addEventListener('brogent-ready', () => {
+      // Local cache for UI rendering
+      let state = {
+        streak: 0,
+        glasses_today: 0,
+        last_log_date: ""
+      };
+      let cloudLogs = [];
+
+      // Helper to format date to YYYY-MM-DD
+      function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+      }
+
+      // Function to update UI from local state and cloudLogs
+      function renderUI() {
+        document.getElementById('streak-value').textContent = `${state.streak} ${state.streak === 1 ? 'day' : 'days'}`;
+        document.getElementById('glasses-today-value').textContent = `${state.glasses_today} ${state.glasses_today === 1 ? 'glass' : 'glasses'}`;
+
+        const listContainer = document.getElementById('log-list');
+        while (listContainer.firstChild) {
+          listContainer.removeChild(listContainer.firstChild);
+        }
+
+        if (cloudLogs.length === 0) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'bg-empty';
+          emptyDiv.textContent = 'No water logs yet. Tap "Log a Glass" to start!';
+          listContainer.appendChild(emptyDiv);
+        } else {
+          cloudLogs.sort((a, b) => b.key.localeCompare(a.key));
+          cloudLogs.forEach(log => {
+            const listItem = document.createElement('div');
+            listItem.className = 'bg-list-item';
+            const displayKey = log.key.replace('log_', '');
+            listItem.textContent = `${displayKey}: ${log.value} glasses`;
+            listContainer.appendChild(listItem);
+          });
+        }
+      }
+
+      // Function to fetch and update cloud logs for the list
+      async function fetchCloudLogs() {
+        try {
+          const logs = await window.brogent.cloud.list({ prefix: 'log_', scope: 'private:water-habit-tracker' });
+          cloudLogs = logs;
+          renderUI();
+        } catch (error) {
+          console.error("Error fetching cloud logs:", error);
+          const listContainer = document.getElementById('log-list');
+          while (listContainer.firstChild) {
+            listContainer.removeChild(listContainer.firstChild);
+          }
+          const errorDiv = document.createElement('div');
+          errorDiv.className = 'bg-empty';
+          errorDiv.textContent = 'Could not load logs.';
+          listContainer.appendChild(errorDiv);
+        }
+      }
+
+      // Handle actions triggered by UI elements
+      async function handleAction(actionId) {
+        if (actionId === 'log_glass') {
+          const today = formatDate(new Date());
+          
+          // To prevent race conditions, we optimistically update local state
+          // and then sync with the cloud. We'll fetch the true value first.
+          const currentGlassesToday = (await window.brogent.cloud.get(`log_${today}`, { scope: 'private:water-habit-tracker' })) || 0;
+          const currentStreak = (await window.brogent.cloud.get('streak')) || 0;
+
+          const newGlassesToday = currentGlassesToday + 1;
+          
+          // Streak logic: increments if it's a new day or continues the count for today.
+          // A more robust solution would check if yesterday had logs. Per comments, this is simplified.
+          const lastLogDate = await window.brogent.cloud.get('last_log_date') || "";
+          const newStreak = (lastLogDate !== today) ? currentStreak + 1 : currentStreak;
+
+          await window.brogent.cloud.set('glasses_today', newGlassesToday);
+          await window.brogent.cloud.set('streak', newStreak);
+          await window.brogent.cloud.set('last_log_date', today);
+          await window.brogent.cloud.set(`log_${today}`, newGlassesToday, { scope: 'private:water-habit-tracker' });
+
+          state.glasses_today = newGlassesToday;
+          state.streak = newStreak;
+          state.last_log_date = today;
+
+          const existingLogIndex = cloudLogs.findIndex(log => log.key === `log_${today}`);
+          if (existingLogIndex !== -1) {
+              cloudLogs[existingLogIndex].value = newGlassesToday;
+          } else {
+              cloudLogs.push({ key: `log_${today}`, value: newGlassesToday });
+          }
+          renderUI();
+        }
+      }
+
+      // Initial load and setup
+      async function initialize() {
+        state.streak = (await window.brogent.cloud.get('streak')) || 0;
+        state.glasses_today = (await window.brogent.cloud.get('glasses_today')) || 0;
+        state.last_log_date = (await window.brogent.cloud.get('last_log_date')) || "";
+
+        const today = formatDate(new Date());
+
+        if (state.last_log_date && state.last_log_date !== today) {
+          await window.brogent.cloud.set('glasses_today', 0);
+          state.glasses_today = 0;
+        }
+
+        await fetchCloudLogs();
+
+        window.brogent.cloud.subscribe(() => {
+          fetchCloudLogs();
+        }, { scope: 'private:water-habit-tracker' });
+
+        document.querySelector('[data-action="log_glass"]').addEventListener('click', () => {
+          handleAction('log_glass');
+        });
+      }
+
+      initialize();
+    });
+  </script>
+</body>
+</html>

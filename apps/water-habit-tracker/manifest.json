@@ -1,0 +1,25 @@
+{
+  "slug": "water-habit-tracker",
+  "name": "Water Habit Tracker",
+  "description": "A habit tracker that helps users log daily water intake, visualize progress, track their streak, and see their daily consumption.",
+  "version": "0.1.0",
+  "tier": "T3",
+  "capabilities": {
+    "storage": "private",
+    "fetch": [],
+    "camera": false,
+    "location": false,
+    "notifications": false,
+    "agent_ask": false
+  },
+  "data_sharing": [],
+  "generated_by": {
+    "run_id": "6ukrmwb75s",
+    "orchestrator_version": "0.1.0",
+    "timestamp": "2026-05-12T15:56:48.720Z",
+    "model": "gemini-2.5-pro+flash"
+  },
+  "score": 74,
+  "degraded": false,
+  "entry": "index.html"
+}
