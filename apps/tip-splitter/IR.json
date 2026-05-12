@@ -1,0 +1,186 @@
+{
+  "meta": {
+    "slug": "tip-splitter",
+    "name": "Tip Splitter",
+    "description": "A tip splitter that calculates tip amounts, splits bills, and remembers the last five tips to display their average.",
+    "tier": "T3",
+    "version": "0.1.0"
+  },
+  "screens": [
+    {
+      "id": "main",
+      "title": "Tip Splitter",
+      "blocks": [
+        {
+          "type": "header",
+          "text": "Tip Splitter"
+        },
+        {
+          "type": "input",
+          "name": "bill",
+          "placeholder": "Bill Amount",
+          "field": "bill"
+        },
+        {
+          "type": "input",
+          "name": "tip_percent",
+          "placeholder": "Tip %",
+          "field": "tip_percent"
+        },
+        {
+          "type": "input",
+          "name": "people",
+          "placeholder": "Number of People",
+          "field": "people"
+        },
+        {
+          "type": "button",
+          "label": "Calculate & Save Tip",
+          "action_id": "calculate_and_save",
+          "style": "primary"
+        },
+        {
+          "type": "stat",
+          "label": "Total Per Person",
+          "value_expr": "format_money(($.bill + ($.bill * $.tip_percent / 100)) / $.people, \"USD\")"
+        },
+        {
+          "type": "header",
+          "text": "Recent Tips"
+        },
+        {
+          "type": "stat",
+          "label": "Average Tip",
+          "value_expr": "format_money(avg($.recent_tips), \"USD\")"
+        },
+        {
+          "type": "list",
+          "source": {
+            "kind": "cloud",
+            "scope": "private:tip-splitter",
+            "limit": 50
+          },
+          "render_template": "format_money($.value, \"USD\")"
+        }
+      ]
+    }
+  ],
+  "state_model": {
+    "fields": [
+      {
+        "key": "bill",
+        "type": "number",
+        "initial": 0,
+        "persist": "memory"
+      },
+      {
+        "key": "people",
+        "type": "number",
+        "initial": 2,
+        "persist": "memory"
+      },
+      {
+        "key": "tip_percent",
+        "type": "number",
+        "initial": 18,
+        "persist": "memory"
+      },
+      {
+        "key": "recent_tips",
+        "type": "list",
+        "initial": [],
+        "persist": "memory"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "calculate_and_save",
+      "trigger": "tap",
+      "effect": {
+        "kind": "cloud_write",
+        "scope": "private:tip-splitter",
+        "key_expr": "concat(\"entry_\", now())",
+        "value_expr": "$.bill * $.tip_percent / 100"
+      }
+    }
+  ],
+  "capabilities": {
+    "storage": "private",
+    "fetch": [],
+    "camera": false,
+    "location": false,
+    "notifications": false,
+    "agent_ask": false
+  },
+  "data_sharing": [],
+  "acceptance_criteria": [
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    },
+    {
+      "kind": "element_present",
+      "selector": "input[name=bill]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "input_then_state_changes",
+      "input_selector": "input[name=bill]",
+      "input_value": "100.00",
+      "expected_field": "bill",
+      "expected_value": "100.00"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=calculate_and_save]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "list_renders_after_action",
+      "list_selector": "[data-source]",
+      "action_id": "calculate_and_save",
+      "min_items_after": 1
+    },
+    {
+      "kind": "input_then_state_changes",
+      "input_selector": "input[name=\"bill\"]",
+      "input_value": "__test_value__",
+      "expected_field": "bill",
+      "expected_value": "__test_value__"
+    },
+    {
+      "kind": "input_then_state_changes",
+      "input_selector": "input[name=\"tip_percent\"]",
+      "input_value": "__test_value__",
+      "expected_field": "tip_percent",
+      "expected_value": "__test_value__"
+    },
+    {
+      "kind": "input_then_state_changes",
+      "input_selector": "input[name=\"people\"]",
+      "input_value": "__test_value__",
+      "expected_field": "people",
+      "expected_value": "__test_value__"
+    },
+    {
+      "kind": "list_renders_after_action",
+      "list_selector": "[data-source]",
+      "action_id": "calculate_and_save",
+      "min_items_after": 1
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"calculate_and_save\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    }
+  ]
+}
