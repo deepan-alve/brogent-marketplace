@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' https://brogent-cloud.deepanalve.dev; script-src 'unsafe-inline'; connect-src https://brogent-cloud.deepanalve.dev https://brogent-api.deepanalve.dev">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <link rel="stylesheet" href="https://brogent-cloud.deepanalve.dev/brogent.css">
+  <title>Calculator</title>
+  <style>
+    :root {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .display-value {
+      font-size: 2.5rem;
+      word-wrap: break-word;
+      word-break: break-all;
+      min-height: 1.2em;
+      line-height: 1.2;
+      display: block;
+    }
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+    .bg-button {
+      min-height: 44px;
+      padding: 1rem;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <main class="bg-screen" id="screen_main">
+    <h1 class="bg-header">Calculator</h1>
+
+    <div class="bg-stat accent" data-label="Display">
+      <span class="label">Display</span>
+      <span class="value display-value" id="calculator-display">0</span>
+    </div>
+
+    <!-- Clear button, as a block button above the keypad -->
+    <button class="bg-button danger block" data-action="clear" style="margin-top: 1rem;">C</button>
+
+    <div class="keypad-grid">
+      <!-- Row 1 -->
+      <button class="bg-button primary" data-action="append_character" data-value="7">7</button>
+      <button class="bg-button primary" data-action="append_character" data-value="8">8</button>
+      <button class="bg-button primary" data-action="append_character" data-value="9">9</button>
+      <button class="bg-button secondary" data-action="append_character" data-value=" / ">÷</button>
+
+      <!-- Row 2 -->
+      <button class="bg-button primary" data-action="append_character" data-value="4">4</button>
+      <button class="bg-button primary" data-action="append_character" data-value="5">5</button>
+      <button class="bg-button primary" data-action="append_character" data-value="6">6</button>
+      <button class="bg-button secondary" data-action="append_character" data-value=" * ">×</button>
+
+      <!-- Row 3 -->
+      <button class="bg-button primary" data-action="append_character" data-value="1">1</button>
+      <button class="bg-button primary" data-action="append_character" data-value="2">2</button>
+      <button class="bg-button primary" data-action="append_character" data-value="3">3</button>
+      <button class="bg-button secondary" data-action="append_character" data-value=" - ">−</button>
+
+      <!-- Row 4 -->
+      <button class="bg-button primary" data-action="append_character" data-value="0">0</button>
+      <button class="bg-button primary" data-action="append_character" data-value=".">.</button>
+      <button class="bg-button secondary" data-action="append_character" data-value=" + ">+</button>
+      <button class="bg-button primary" data-action="calculate">Calculate</button>
+    </div>
+  </main>
+
+  <script>
+    // Initial state
+    let state = {
+      display: "0",
+      is_pristine: true
+    };
+
+    // DOM elements
+    const displayElement = document.getElementById('calculator-display');
+    const screenMain = document.getElementById('screen_main');
+
+    // Function to update the display
+    function updateDisplay() {
+      displayElement.textContent = state.display;
+    }
+
+    function initializeApp(brogent) {
+        // Event listener for all buttons on the screen
+        screenMain.addEventListener('click', async (event) => {
+          const target = event.target.closest('.bg-button');
+          if (!target) {
+            return;
+          }
+
+          const actionId = target.dataset.action;
+          const value = target.dataset.value;
+
+          if (actionId === 'append_character') {
+            if (state.is_pristine && state.display === '0') {
+              if ([' + ', ' - ', ' * ', ' / ', '.'].includes(value)) {
+                state.display += value;
+              } else {
+                state.display = value;
+              }
+            } else {
+              state.display += value;
+            }
+            state.is_pristine = false;
+          } else if (actionId === 'clear') {
+            state.display = "0";
+            state.is_pristine = true;
+          } else if (actionId === 'calculate') {
+            try {
+              if (!brogent || !brogent.agent) {
+                throw new Error("Brogent agent is not available.");
+              }
+              const prompt = `Evaluate this mathematical expression and return only the numerical result, with no extra words or explanation: ${state.display}`;
+              const result = await brogent.agent.ask(prompt);
+              state.display = String(result).trim();
+              state.is_pristine = true;
+            } catch (error) {
+              console.error("Calculation failed:", error);
+              state.display = "Error";
+              state.is_pristine = true;
+            }
+          }
+          updateDisplay();
+        });
+
+        // Initial display update
+        updateDisplay();
+    }
+
+    // Wait for the Brogent OS environment to be ready
+    if (window.brogent && typeof window.brogent.onReady === 'function') {
+        window.brogent.onReady(initializeApp);
+    }
+  </script>
+</body>
+</html>

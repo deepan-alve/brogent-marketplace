@@ -1,0 +1,258 @@
+{
+  "meta": {
+    "slug": "calculator",
+    "name": "Calculator",
+    "description": "A simple calculator for basic arithmetic operations with a clear display and numeric keypad.",
+    "tier": "T1",
+    "version": "0.1.0"
+  },
+  "screens": [
+    {
+      "id": "main",
+      "title": "Calculator",
+      "blocks": [
+        {
+          "type": "header",
+          "text": "Calculator"
+        },
+        {
+          "type": "stat",
+          "label": "Display",
+          "value_expr": "$.display"
+        },
+        {
+          "type": "button",
+          "label": "C",
+          "action_id": "append_character",
+          "style": "danger"
+        },
+        {
+          "type": "button",
+          "label": "7",
+          "action_id": "append_character",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "8",
+          "action_id": "append_character",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "9",
+          "action_id": "append_character",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "÷",
+          "action_id": "append_character",
+          "style": "secondary"
+        },
+        {
+          "type": "button",
+          "label": "4",
+          "action_id": "append_character",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "5",
+          "action_id": "append_character",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "6",
+          "action_id": "append_character",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "×",
+          "action_id": "append_character",
+          "style": "secondary"
+        },
+        {
+          "type": "button",
+          "label": "1",
+          "action_id": "append_character",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "2",
+          "action_id": "append_character",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "3",
+          "action_id": "append_character",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "−",
+          "action_id": "append_character",
+          "style": "secondary"
+        },
+        {
+          "type": "button",
+          "label": "0",
+          "action_id": "append_character",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": ".",
+          "action_id": "append_character",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "label": "+",
+          "action_id": "append_character",
+          "style": "secondary"
+        },
+        {
+          "type": "button",
+          "label": "Calculate",
+          "action_id": "calculate",
+          "style": "primary"
+        }
+      ]
+    }
+  ],
+  "state_model": {
+    "fields": [
+      {
+        "key": "display",
+        "type": "string",
+        "initial": "0",
+        "persist": "memory"
+      },
+      {
+        "key": "is_pristine",
+        "type": "bool",
+        "initial": true,
+        "persist": "memory"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "id": "append_character",
+      "trigger": "tap",
+      "effect": {
+        "kind": "sequence",
+        "effects": [
+          {
+            "kind": "state_set",
+            "field": "display",
+            "value_expr": "$.is_pristine ? trigger.value : concat($.display, trigger.value)"
+          },
+          {
+            "kind": "state_set",
+            "field": "is_pristine",
+            "value_expr": "false"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clear",
+      "trigger": "tap",
+      "effect": {
+        "kind": "sequence",
+        "effects": [
+          {
+            "kind": "state_set",
+            "field": "display",
+            "value_expr": "\"0\""
+          },
+          {
+            "kind": "state_set",
+            "field": "is_pristine",
+            "value_expr": "true"
+          }
+        ]
+      }
+    },
+    {
+      "id": "calculate",
+      "trigger": "tap",
+      "effect": {
+        "kind": "agent_ask",
+        "prompt_template": "Evaluate this mathematical expression and return only the numerical result, with no extra words or explanation: {$.display}",
+        "store_as": "display"
+      }
+    }
+  ],
+  "capabilities": {
+    "storage": "none",
+    "fetch": [],
+    "camera": false,
+    "location": false,
+    "notifications": false,
+    "agent_ask": {
+      "quota_per_day": 100
+    }
+  },
+  "data_sharing": [],
+  "acceptance_criteria": [
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    },
+    {
+      "kind": "element_present",
+      "selector": "[data-label=Display]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "text_visible",
+      "text": "0",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=append_character][data-value='1']",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=append_character][data-value=' + ']",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=calculate]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"append_character\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"clear\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "click_no_error",
+      "selector": "[data-action=\"calculate\"]",
+      "screen_id": "main"
+    },
+    {
+      "kind": "no_horizontal_overflow"
+    },
+    {
+      "kind": "tap_targets_min_44px"
+    }
+  ]
+}
