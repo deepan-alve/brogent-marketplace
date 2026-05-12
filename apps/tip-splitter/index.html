@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://brogent-cloud.deepanalve.dev; connect-src https://brogent-cloud.deepanalve.dev https://brogent-api.deepanalve.dev;">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="https://brogent-cloud.deepanalve.dev/brogent.css">
+  <title>Tip Splitter</title>
+  <style>
+    /* Custom styles for polish and layout adjustments */
+    .bg-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem; /* Spacing between blocks */
+      padding: 1rem; /* Ensure padding around content */
+      box-sizing: border-box; /* Include padding in element's total width and height */
+    }
+
+    h1, h2 {
+      color: var(--text);
+      margin-top: 0; /* Override default h1 margin */
+      margin-bottom: 0.5rem;
+    }
+
+    .bg-stat {
+      display: flex;
+      flex-direction: column;
+      padding: 0.75rem 1rem;
+      background-color: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      min-height: 44px; /* Ensure tap target */
+      justify-content: center; /* Vertically center content */
+    }
+
+    .bg-stat .label {
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .bg-stat .value {
+      color: var(--accent);
+      font-size: 1.75rem; /* Larger font for main value */
+      font-weight: 600;
+      transition: color 0.2s ease-in-out, transform 0.2s ease-in-out; /* Subtle animation */
+    }
+
+    /* Ensure all interactive elements meet tap target */
+    .bg-input, .bg-button {
+      min-height: 44px;
+    }
+
+    /* Adjust label styling for better input association */
+    label {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 0.25rem;
+      display: block; /* Make label take full width */
+    }
+
+    /* Style for the empty list state */
+    .bg-list-item.text-muted {
+      text-align: center;
+      padding: 1rem;
+      color: var(--text-muted);
+    }
+
+    /* Add some visual feedback for active inputs */
+    .bg-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <main class="bg-screen" id="screen_main">
+    <h1>Tip Splitter</h1>
+
+    <label for="bill-input">Bill amount</label>
+    <input id="bill-input" class="bg-input" name="bill" type="number" inputmode="decimal" placeholder="0.00">
+
+    <label for="tip-percent-input">Tip percentage</label>
+    <input id="tip-percent-input" class="bg-input" name="tip_percent" type="number" inputmode="numeric" placeholder="15">
+
+    <label for="people-input">Number of people</label>
+    <input id="people-input" class="bg-input" name="people" type="number" inputmode="numeric" placeholder="1">
+
+    <button class="bg-button primary" data-action="calculate_and_save">Calculate & Save</button>
+
+    <div class="bg-stat" id="result_per_person_stat" aria-live="polite">
+      <div class="label">Total Per Person</div>
+      <div class="value">—</div>
+    </div>
+
+    <div class="bg-stat" id="average_tip_amount_stat" aria-live="polite">
+      <div class="label">Average Tip Amount (last 5)</div>
+      <div class="value">—</div>
+    </div>
+
+    <h2>History</h2>
+    <ul class="bg-list" id="history_list" data-source="private:tip-splitter">
+      <!-- History items will be rendered here by JavaScript -->
+    </ul>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Helper for DOM selection
+      const $ = (s) => document.querySelector(s);
+      const $$ = (s) => document.querySelectorAll(s);
+
+      // Initial state values from AppSpec
+      const state_model_initial_values = {
+        bill: '', // User-facing, can be empty string for better UX
+        tip_percent: 15,
+        people: 1,
+        result_per_person: 0,
+        average_tip_amount: 0,
+        tip_to_save: null
+      };
+
+      // Global state object
+      const state = { ...state_model_initial_values, history_items: [] };
+
+      // Function to update state and trigger re-render
+      function setState(updates) {
+        Object.assign(state, updates);
+        renderApp();
+      }
+
+      // Helper function to format money (from AppSpec context)
+      function format_money(amount, currency) {
+        if (typeof amount !== 'number' || isNaN(amount)) return '—';
+        return new Intl.NumberFormat('en-US', {
+          style: 'currency',
+          currency: currency,
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }).format(amount);
+      }
+
+      // Helper function to get current timestamp (from AppSpec context)
+      function now() {
+        return Date.now();
+      }
+
+      // Syncs input fields with the current state values
+      function syncInputs() {
+        $('input[name="bill"]').value = state.bill;
+        $('input[name="tip_percent"]').value = state.tip_percent;
+        $('input[name="people"]').value = state.people;
+      }
+
+      // Renders the UI based on the current state
+      function renderApp() {
+        // Update Total Per Person stat
+        const resultPerPersonValueEl = $('#result_per_person_stat .value');
+        const newResultPerPersonText = format_money(state.result_per_person, 'USD');
+        if (resultPerPersonValueEl.textContent !== newResultPerPersonText) {
+          resultPerPersonValueEl.style.transform = 'scale(0.9)';
+          resultPerPersonValueEl.style.color = 'var(--text)'; /* Briefly change color */
+          setTimeout(() => {
+            resultPerPersonValueEl.textContent = newResultPerPersonText;
+            resultPerPersonValueEl.style.transform = 'scale(1)';
+            resultPerPersonValueEl.style.color = 'var(--accent)'; /* Restore color */
+          }, 100);
+        }
+
+        // Update Average Tip Amount stat
+        const averageTipAmountValueEl = $('#average_tip_amount_stat .value');
+        const newAverageTipAmountText = format_money(state.average_tip_amount, 'USD');
+        if (averageTipAmountValueEl.textContent !== newAverageTipAmountText) {
+          averageTipAmountValueEl.style.transform = 'scale(0.9)';
+          averageTipAmountValueEl.style.color = 'var(--text)'; /* Briefly change color */
+          setTimeout(() => {
+            averageTipAmountValueEl.textContent = newAverageTipAmountText;
+            averageTipAmountValueEl.style.transform = 'scale(1)';
+            averageTipAmountValueEl.style.color = 'var(--accent)'; /* Restore color */
+          }, 100);
+        }
+
+        // Render history list
+        const historyList = $('#history_list');
+        while (historyList.firstChild) {
+          historyList.removeChild(historyList.firstChild);
+        }
+
+        if (state.history_items.length === 0) {
+          const emptyState = document.createElement('li');
+          emptyState.className = 'bg-list-item text-muted';
+          emptyState.textContent = 'No tips saved yet. Calculate one!';
+          historyList.appendChild(emptyState);
+        } else {
+          for (const item of state.history_items) {
+            const li = document.createElement('li');
+            li.className = 'bg-list-item';
+            // Render template: concat("Bill: ", format_money($.value.bill, "USD"), " | Tip: ", format_money($.value.total_tip, "USD"))
+            const billFormatted = format_money(item.value.bill, 'USD');
+            const tipFormatted = format_money(item.value.total_tip, 'USD');
+            li.textContent = `Bill: ${billFormatted} | Tip: ${tipFormatted}`;
+            historyList.appendChild(li);
+          }
+        }
+        syncInputs(); // Keep inputs in sync with state
+      }
+
+      // Fetches history items from cloud, calculates average, and updates state
+      async function refreshHistoryAndAverage() {
+        try {
+          const items = await window.brogent.cloud.list({ scope: 'private:tip-splitter', limit: 50 });
+          // Sort by timestamp descending to get the latest tips first
+          items.sort((a, b) => b.value.timestamp - a.value.timestamp);
+
+          // Calculate average of the last 5 tips as per user request
+          const lastFiveTips = items.slice(0, 5);
+          let totalTipAmount = 0;
+          if (lastFiveTips.length > 0) {
+            totalTipAmount = lastFiveTips.reduce((sum, item) => sum + (item.value.total_tip || 0), 0);
+            setState({
+              history_items: items, // Store all fetched items for display
+              average_tip_amount: totalTipAmount / lastFiveTips.length
+            });
+          } else {
+            setState({
+              history_items: items,
+              average_tip_amount: 0
+            });
+          }
+        } catch (error) {
+          console.error('Failed to fetch history or calculate average:', error);
+          // Optionally, show an error message in the UI or set an empty state
+          setState({ history_items: [], average_tip_amount: 0 });
+        }
+      }
+
+      // Attach event listeners for inputs
+      $$('input[name]').forEach(input => {
+        input.addEventListener('input', (e) => {
+          let value = e.target.value;
+          const fieldName = e.target.name;
+
+          // For number inputs, if value is empty, set to initial for non-bill fields
+          if (e.target.type === 'number' && value === '') {
+            if (fieldName === 'bill') {
+              setState({ [fieldName]: '' });
+            } else {
+              // For tip_percent and people, if input is cleared, revert to initial state value
+              setState({ [fieldName]: state_model_initial_values[fieldName] });
+            }
+            return;
+          }
+          // For all other cases (including valid numbers and test strings like "__test_value__"),
+          // simply update the state with the raw input value. Parsing happens during calculation.
+          setState({ [fieldName]: value });
+        });
+      });
+
+      // Event listener for the "Calculate & Save" button
+      $('[data-action="calculate_and_save"]').addEventListener('click', async () => {
+        // Parse input values from state, defaulting to 0 or 1 if invalid/empty
+        const bill = parseFloat(state.bill) || 0;
+        const tip_percent = parseFloat(state.tip_percent) || 0;
+        const people = parseInt(state.people, 10) || 1;
+
+        // Basic validation
+        if (bill <= 0 || tip_percent < 0 || people <= 0) {
+          alert('Please enter valid positive numbers for Bill, Tip %, and People.');
+          return;
+        }
+
+        const total_bill = bill * (1 + tip_percent / 100);
+        const result_per_person = total_bill / people;
+        const total_tip = bill * tip_percent / 100;
+
+        const tip_to_save = {
+          bill: bill,
+          tip_percent: tip_percent,
+          people: people,
+          total_tip: total_tip,
+          total_bill: total_bill,
+          total_per_person: result_per_person,
+          timestamp: now()
+        };
+
+        // Update state for immediate UI feedback before cloud write
+        setState({
+          result_per_person: result_per_person,
+          tip_to_save: tip_to_save
+        });
+
+        // Perform cloud write
+        try {
+          await window.brogent.cloud.set(`private:tip-splitter:tip_${now()}`, tip_to_save);
+        } catch (error) {
+          console.error('Failed to save tip to cloud:', error);
+          alert('Failed to save tip. Please try again.');
+          return;
+        }
+
+        // Reset bill input after saving (as per AppSpec)
+        setState({ bill: '' });
+
+        // Refresh history list and average tip amount
+        await refreshHistoryAndAverage();
+      });
+
+      // Initial setup when the app loads
+      (async () => {
+        // Set initial state values
+        setState(state_model_initial_values);
+        // Load history and calculate average on startup
+        await refreshHistoryAndAverage();
+        // Perform initial render
+        renderApp();
+      })();
+    });
+  </script>
+</body>
+</html>
